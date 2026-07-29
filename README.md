@@ -24,6 +24,8 @@ result/test_log_harpoon.txt
 
 ## How to Run it
 
+### System Requirement
+- tested and comfirmed working on **Window Server 2025 (Desktop Edition)**, but older and newer version is expected to work as well. 
 ### Considerations
 
 - Testsigned drivers reduce system security.
@@ -31,6 +33,8 @@ result/test_log_harpoon.txt
 - Make sure no other upper filter is already installed on the target device. You can check this in Device Manager → Properties → Details → Upper Filters.
 
 If there are no Upper Filters listed, this indicates that your driver can be attached.
+
+(if the option Upper Filters is not showing up, it means no upper filter is installed on the target device)
 
 **Warning: Full functionality of the PCIe device may not work if the vendor-supplied upper filter is replaced by this filter.**
 
@@ -42,7 +46,7 @@ One possible solution is to dump the configuration space, delete the existing dr
 ###
 
 1. Clone the repository and use the files in the artifacts/ directory.
-2. Configure the inf. Edit the hardware ID in the .inf file to match the target PCIe device.
+2. Configure the inf. Edit the hardware ID in the .inf file to match the target PCIe device (Target PCIe device can be find in Device Manager -> System device -> PCI Express Upstream Switch Port).
 
 By default, the driver matches PMC‑Sierra devices (VEN_11F8).
 You must change this if you're targeting another PCIe device.
@@ -52,15 +56,17 @@ You must change this if you're targeting another PCIe device.
 3. Run Command Prompt as Administrator:
 
         bcdedit /set testsigning on
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Reboot. 
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 
 
-4. Install the driver
+4. Reboot. 
+
+5. Install the driver
 
         pnputil /add-driver "C:\path\to\kmdfCfgSpcRd.inf" /install
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Windows will warn about the unsigned driver — choose Install anyway.
 
-5. Verify the correct device
+6. Verify the correct device
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; In Device Manager:
 
@@ -83,17 +89,15 @@ Re-write the Hardware ID to the one you want instead.
 
 **Example**
 
-
 If hardware ID in device manager says **PCI\VEN_8086**&DEV_A296&SUBSYS_82A5103C&REV_F0
 
-Replace PCI\VEN_11F8 with PCI\VEN_8086 or do it based off hardware type
+Replace **PCI\VEN_11F8** with **PCI\VEN_8086** or do it based off hardware type
 
-[DeviceList.NTamd64]
-
+```test
 %DEVICE_DESC% = PCI_Filter_Install, PCI\VEN_8086
+```
 
-
-6. Attach the driver
+7. Attach the driver
 - Right‑click the device
 - Update driver
 - Browse my computer
@@ -101,10 +105,10 @@ Replace PCI\VEN_11F8 with PCI\VEN_8086 or do it based off hardware type
 - Select PCI Config Space Reader, or choose Have Disk and point to the .inf.
 - If it doesnt match do not proceed and change the Hardware ID in .inf to that device.
 
-7. Run the user‑mode tool
+8. Run the user‑mode tool
 
        cd C:\path\to\exe
-       PciConfigSpaceApplication.exe
+       .\PciConfigSpaceApplication.exe
 
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;You should now see the full 4096‑byte dump plus the BDF.
